@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificate Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81);
+      animation: gradientShift 8s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81); }
+      50% { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center text-gray-200 font-sans p-4">
+
+  <!-- Welcome Section -->
+  <div id="welcomeSection" class="w-full max-w-3xl">
+    <div class="text-center mb-12">
+      <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 mb-4">
+        🎓 Certificate Management System
+      </h1>
+      <p class="text-gray-400 text-lg mb-8">Blockchain-Powered Academic Credentials</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- University Login Card -->
+        <div class="bg-gray-900/80 backdrop-blur-md border border-purple-500/30 rounded-2xl p-10 shadow-2xl hover:shadow-purple-500/20 transition hover:border-purple-500/50 cursor-pointer" onclick="selectRole('university')">
+          <div class="text-5xl mb-4">🏫</div>
+          <h2 class="text-2xl font-bold text-purple-300 mb-3">University</h2>
+          <p class="text-gray-400 text-sm mb-6">Issue & manage certificates for students</p>
+          <button class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3 px-6 rounded-xl transition transform hover:scale-105">
+            Login as University
+          </button>
+        </div>
+
+        <!-- Student Login Card -->
+        <div class="bg-gray-900/80 backdrop-blur-md border border-cyan-500/30 rounded-2xl p-10 shadow-2xl hover:shadow-cyan-500/20 transition hover:border-cyan-500/50 cursor-pointer" onclick="selectRole('student')">
+          <div class="text-5xl mb-4">👨‍🎓</div>
+          <h2 class="text-2xl font-bold text-cyan-300 mb-3">Student</h2>
+          <p class="text-gray-400 text-sm mb-6">View and manage your certificates</p>
+          <button class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-xl transition transform hover:scale-105">
+            Login as Student
+          </button>
+        </div>
+
+        <!-- Employer Login Card -->
+        <div class="bg-gray-900/80 backdrop-blur-md border border-green-500/30 rounded-2xl p-10 shadow-2xl hover:shadow-green-500/20 transition hover:border-green-500/50 cursor-pointer" onclick="selectRole('employer')">
+          <div class="text-5xl mb-4">💼</div>
+          <h2 class="text-2xl font-bold text-green-300 mb-3">Employer</h2>
+          <p class="text-gray-400 text-sm mb-6">Verify candidate credentials on blockchain</p>
+          <button class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold py-3 px-6 rounded-xl transition transform hover:scale-105">
+            Login as Employer
+          </button>
+        </div>
+
+        <!-- Admin Login Card -->
+        <div class="bg-gray-900/80 backdrop-blur-md border border-red-500/30 rounded-2xl p-10 shadow-2xl hover:shadow-red-500/20 transition hover:border-red-500/50 cursor-pointer" onclick="selectRole('admin')">
+          <div class="text-5xl mb-4">🛡️</div>
+          <h2 class="text-2xl font-bold text-red-300 mb-3">Admin</h2>
+          <p class="text-gray-400 text-sm mb-6">Manage users and database</p>
+          <button class="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white font-bold py-3 px-6 rounded-xl transition transform hover:scale-105">
+            Login as Admin
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- University Login Section -->
+  <div id="universityLogin" class="hidden w-full max-w-lg">
+    <div class="bg-gray-900/80 backdrop-blur-md border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 p-8">
+      
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400 mb-2">
+          🏫 University Login
+        </h2>
+        <p class="text-gray-400 text-sm">Enter your credentials</p>
+      </div>
+
+      <form id="universityLoginForm" class="space-y-4 mb-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Username</label>
+          <input type="text" id="uniUsername" required placeholder="Enter username"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Password</label>
+          <input type="password" id="uniPassword" required placeholder="Enter password"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3 rounded-xl transition transform hover:scale-105">
+          🔐 Login
+        </button>
+      </form>
+
+      <button onclick="goBack()" class="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">
+        ← Back
+      </button>
+    </div>
+  </div>
+
+  <!-- University Portal (After Login) -->
+  <div id="universityPortal" class="hidden w-full max-w-lg">
+    <div class="bg-gray-900/80 backdrop-blur-md border border-indigo-500/30 rounded-2xl shadow-2xl shadow-indigo-500/20 p-8">
+      
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">
+          🏫 University Portal
+        </h2>
+        <button onclick="goBack()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">← Back</button>
+      </div>
+
+      <div class="mb-4 flex gap-2">
+        <button id="connectWalletUni" onclick="connectWallet('university')" 
+          class="flex-1 bg-orange-600 hover:bg-orange-500 text-white font-bold py-2 px-4 rounded-lg text-sm transition">
+          🦊 Connect MetaMask
+        </button>
+        <div id="walletStatusUni" class="flex-1 bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-xs text-gray-400 flex items-center justify-center">
+          Not Connected
+        </div>
+      </div>
+
+      <form id="universityForm" enctype="multipart/form-data" class="space-y-4">
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Student Name</label>
+          <input type="text" name="username" required placeholder="e.g. Aditi Rao"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">CGPA / Percentage</label>
+            <input type="number" step="0.01" name="trees" required placeholder="e.g. 9.8"
+              class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Date of Issue</label>
+            <input type="date" name="date" required
+              class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">USN (University Seat No.)</label>
+          <input type="text" name="location" required placeholder="e.g. 1RV23CS001"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Certificate Copy (Image)</label>
+          <input type="file" name="image" accept="image/*" required
+            class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500" />
+        </div>
+
+        <button type="submit" id="submitBtnUni"
+          class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-bold py-3 rounded-xl shadow-lg transform transition hover:scale-[1.02]">
+          📜 Mint Certificate on Chain
+        </button>
+      </form>
+
+      <div id="responseContainerUni" class="mt-6 hidden p-4 bg-black/50 rounded-lg border border-green-500/30">
+        <h3 class="text-green-400 font-mono text-sm mb-2">✅ Certificate Hashed Successfully!</h3>
+        <div class="flex items-center gap-2 bg-gray-800 p-2 rounded border border-gray-600">
+          <code id="hashOutputUni" class="text-cyan-300 font-mono text-sm break-all"></code>
+          <button onclick="copyHash('uni')" class="bg-gray-700 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Login Section -->
+  <div id="studentLogin" class="hidden w-full max-w-lg">
+    <div class="bg-gray-900/80 backdrop-blur-md border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-500/20 p-8">
+      
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400 mb-2">
+          👨‍🎓 Student Login
+        </h2>
+        <p class="text-gray-400 text-sm">Enter your credentials</p>
+      </div>
+
+      <form id="studentLoginForm" class="space-y-4 mb-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Username</label>
+          <input type="text" id="stuUsername" required placeholder="Enter username"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Password</label>
+          <input type="password" id="stuPassword" required placeholder="Enter password"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-3 rounded-xl transition transform hover:scale-105">
+          🔐 Login
+        </button>
+      </form>
+
+      <button onclick="goBack()" class="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">
+        ← Back
+      </button>
+    </div>
+  </div>
+
+  <!-- Student Portal (After Login) -->
+  <div id="studentPortal" class="hidden w-full max-w-lg">
+    <div class="bg-gray-900/80 backdrop-blur-md border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-500/20 p-8">
+      
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">
+          👨‍🎓 Student Portal
+        </h2>
+        <button onclick="goBack()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">← Back</button>
+      </div>
+
+      <div class="mb-4 flex gap-2">
+        <button id="connectWalletStu" onclick="connectWallet('student')" 
+          class="flex-1 bg-orange-600 hover:bg-orange-500 text-white font-bold py-2 px-4 rounded-lg text-sm transition">
+          🦊 Connect MetaMask
+        </button>
+        <div id="walletStatusStu" class="flex-1 bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-xs text-gray-400 flex items-center justify-center">
+          Not Connected
+        </div>
+      </div>
+
+      <form id="studentForm" enctype="multipart/form-data" class="space-y-4">
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Student Name</label>
+          <input type="text" name="username" required placeholder="e.g. Aditi Rao"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">CGPA / Percentage</label>
+            <input type="number" step="0.01" name="trees" required placeholder="e.g. 9.8"
+              class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Date of Issue</label>
+            <input type="date" name="date" required
+              class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">USN (University Seat No.)</label>
+          <input type="text" name="location" required placeholder="e.g. 1RV23CS001"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Certificate Copy (Image)</label>
+          <input type="file" name="image" accept="image/*" required
+            class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-cyan-600 file:text-white hover:file:bg-cyan-500" />
+        </div>
+
+        <button type="submit" id="submitBtnStu"
+          class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transform transition hover:scale-[1.02]">
+          📜 Submit Certificate Request
+        </button>
+      </form>
+
+      <div id="responseContainerStu" class="mt-6 hidden p-4 bg-black/50 rounded-lg border border-green-500/30">
+        <h3 class="text-green-400 font-mono text-sm mb-2">✅ Certificate Request Submitted!</h3>
+        <div class="flex items-center gap-2 bg-gray-800 p-2 rounded border border-gray-600">
+          <code id="hashOutputStu" class="text-cyan-300 font-mono text-sm break-all"></code>
+          <button onclick="copyHash('stu')" class="bg-gray-700 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employer Login Section -->
+  <div id="employerLogin" class="hidden w-full max-w-lg">
+    <div class="bg-gray-900/80 backdrop-blur-md border border-green-500/30 rounded-2xl shadow-2xl shadow-green-500/20 p-8">
+      
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400 mb-2">
+          💼 Employer Login
+        </h2>
+        <p class="text-gray-400 text-sm">Enter your credentials</p>
+      </div>
+
+      <form id="employerLoginForm" class="space-y-4 mb-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Username</label>
+          <input type="text" id="empUsername" required placeholder="Enter username"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-green-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Password</label>
+          <input type="password" id="empPassword" required placeholder="Enter password"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-green-500" />
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold py-3 rounded-xl transition transform hover:scale-105">
+          🔐 Login
+        </button>
+      </form>
+
+      <button onclick="goBack()" class="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">
+        ← Back
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin Login Section -->
+  <div id="adminLogin" class="hidden w-full max-w-lg">
+    <div class="bg-gray-900/80 backdrop-blur-md border border-red-500/30 rounded-2xl shadow-2xl shadow-red-500/20 p-8">
+      
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-pink-400 mb-2">
+          🛡️ Admin Login
+        </h2>
+        <p class="text-gray-400 text-sm">Enter admin credentials</p>
+      </div>
+
+      <form id="adminLoginForm" class="space-y-4 mb-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Username</label>
+          <input type="text" id="adminUsername" required placeholder="Enter admin username"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-red-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">Password</label>
+          <input type="password" id="adminPassword" required placeholder="Enter admin password"
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-red-500" />
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white font-bold py-3 rounded-xl transition transform hover:scale-105">
+          🔐 Login
+        </button>
+      </form>
+
+      <button onclick="goBack()" class="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">
+        ← Back
+      </button>
+    </div>
+  </div>
+
+  <!-- Employer Portal (After Login) -->
+  <div id="employerPortal" class="hidden w-full max-w-6xl">
+    <div class="mb-6 flex items-center justify-between">
+      <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">
+        💼 Employer Verification Portal
+      </h1>
+      <button onclick="goBack()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">← Back</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-6 shadow-lg">
+        <h3 class="text-xl font-bold text-cyan-300 mb-4">🦊 Employer/University Login</h3>
+        <button onclick="connectWallet('employer')" id="connectBtn" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold py-3 rounded-xl shadow-md hover:scale-105 transition">
+          Connect MetaMask
+        </button>
+        <div id="walletStatus" class="mt-4 text-center text-sm font-mono text-gray-400 bg-black/30 py-2 rounded-lg border border-gray-700">
+          🔴 Wallet not connected
+        </div>
+      </div>
+
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-green-500/30 rounded-2xl p-6 shadow-lg">
+        <h3 class="text-xl font-bold text-green-400 mb-4">⚓ Verify Certificate</h3>
+        <div class="flex flex-col gap-3">
+          <input type="text" id="hashInput" placeholder="Paste Hash from Admin Portal..." class="w-full px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 outline-none text-sm font-mono transition focus:border-green-500 focus:ring-1 focus:ring-green-500" />
+          <button onclick="setHash()" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold py-3 rounded-xl shadow-md hover:scale-105 transition">
+            Verify on Chain
+          </button>
+        </div>
+        <div id="setHashResult" class="mt-4 text-xs font-mono text-green-300 min-h-[20px]"></div>
+      </div>
+
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-purple-500/30 rounded-2xl p-6 shadow-lg">
+        <h3 class="text-xl font-bold text-purple-300 mb-4">🕒 Latest Entry</h3>
+        <button onclick="getLatestHash()" class="w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold py-2 rounded-xl shadow-md mb-4">Fetch Latest</button>
+        <pre id="latestHashResult" class="text-xs text-purple-200 font-mono bg-black/30 p-3 rounded-lg overflow-x-auto">No data fetched yet.</pre>
+      </div>
+
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-orange-500/30 rounded-2xl p-6 shadow-lg">
+        <h3 class="text-xl font-bold text-orange-300 mb-4">🔍 Search by ID</h3>
+        <div class="flex gap-3 mb-4">
+          <input type="number" id="hashId" placeholder="ID" min="0" class="w-20 px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 outline-none text-center focus:border-orange-500 focus:ring-1 focus:ring-orange-500" />
+          <button onclick="getHashById()" class="flex-1 bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold py-2 rounded-xl shadow-md hover:scale-105 transition">Check</button>
+        </div>
+        <pre id="hashByIdResult" class="text-xs text-orange-200 font-mono bg-black/30 p-3 rounded-lg overflow-x-auto">Waiting...</pre>
+      </div>
+
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-yellow-500/30 rounded-2xl p-6 shadow-lg flex flex-col items-center justify-center">
+        <h3 class="text-xl font-bold text-yellow-300 mb-2">📊 Total Certificates</h3>
+        <div id="hashCountResult" class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-yellow-500 my-4">--</div>
+        <button onclick="getHashCount()" class="text-sm bg-yellow-600/30 text-yellow-200 font-semibold py-1 px-4 rounded-full border border-yellow-500/30 hover:bg-yellow-600/50">Refresh</button>
+      </div>
+
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-blue-500/30 rounded-2xl p-6 shadow-lg">
+        <h3 class="text-xl font-bold text-blue-300 mb-4">🛡️ Check Integrity & Download</h3>
+        <div class="flex flex-col gap-3">
+          <input type="text" id="verifyInput" placeholder="Paste Certificate Hash..." class="w-full px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 outline-none text-xs font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+          <button onclick="checkTampering()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-2 rounded-xl shadow-md hover:scale-105 transition">
+            Check Integrity
+          </button>
+        </div>
+        <div id="tamperResult" class="mt-4 text-xs font-bold text-center min-h-[20px]"></div>
+        <button id="downloadBtn" onclick="downloadCertificate()" class="hidden mt-4 w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-2 rounded-xl shadow-md hover:scale-105 transition">
+          📥 Download Certificate
+        </button>
+      </div>
+
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-pink-500/30 rounded-2xl p-6 shadow-lg md:col-span-2 lg:col-span-3">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl font-bold text-pink-300">📚 Registry History</h3>
+          <button onclick="getAllHashes()" class="bg-gradient-to-r from-pink-600 to-rose-600 text-white font-bold py-2 px-6 rounded-xl shadow-md text-sm hover:scale-105 transition">Load Full Ledger</button>
+        </div>
+        <pre id="allHashesResult" class="text-xs text-pink-200 font-mono bg-black/30 p-4 rounded-xl h-48 overflow-y-auto">Click 'Load Full Ledger' to view all verified certificates.</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <script>
+    let currentRole = null;
+    let connectedAccount = null;
+
+    // Smart Contract Details
+    const contractAddress = "0x667d9267b6aa6bf8bcef057f9b621240ee0c0389";
+    const contractABI = [
+      {"inputs":[{"internalType":"string","name":"_data","type":"string"}],"name":"setHash","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[],"name":"getAllHashes","outputs":[{"internalType":"bytes32[]","name":"","type":"bytes32[]"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"getHash","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"getHashCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"getLatestHash","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"}
+    ];
+
+    let provider, signer, contract, walletConnected = false;
+
+    // Role Selection
+    function selectRole(role) {
+      currentRole = role;
+      document.getElementById('welcomeSection').classList.add('hidden');
+      
+      if (role === 'university') {
+        document.getElementById('universityLogin').classList.remove('hidden');
+      } else if (role === 'student') {
+        document.getElementById('studentLogin').classList.remove('hidden');
+      } else if (role === 'employer') {
+        document.getElementById('employerLogin').classList.remove('hidden');
+      } else if (role === 'admin') {
+        document.getElementById('adminLogin').classList.remove('hidden');
+      }
+    }
+
+    function goBack() {
+      currentRole = null;
+      document.getElementById('welcomeSection').classList.remove('hidden');
+      document.getElementById('universityLogin').classList.add('hidden');
+      document.getElementById('universityPortal').classList.add('hidden');
+      document.getElementById('studentLogin').classList.add('hidden');
+      document.getElementById('studentPortal').classList.add('hidden');
+      document.getElementById('employerLogin').classList.add('hidden');
+      document.getElementById('employerPortal').classList.add('hidden');
+      document.getElementById('adminLogin').classList.add('hidden');
+      connectedAccount = null;
+      walletConnected = false;
+    }
+
+    // Simple Authentication
+    async function handleLoginSubmit(role) {
+      const usernameId = role === 'university' ? 'uniUsername' : 
+                        role === 'student' ? 'stuUsername' : 'empUsername';
+      const passwordId = role === 'university' ? 'uniPassword' : 
+                        role === 'student' ? 'stuPassword' : 'empPassword';
+      
+      const username = document.getElementById(usernameId).value;
+      const password = document.getElementById(passwordId).value;
+      
+      try {
+        const response = await fetch('http://127.0.0.1:5000/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username: username,
+            password: password,
+            role: role
+          })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          document.getElementById(role === 'university' ? 'universityLogin' : 
+                                role === 'student' ? 'studentLogin' : 'employerLogin').classList.add('hidden');
+          document.getElementById(role === 'university' ? 'universityPortal' : 
+                                role === 'student' ? 'studentPortal' : 'employerPortal').classList.remove('hidden');
+        } else {
+          alert('❌ ' + result.message);
+        }
+      } catch (error) {
+        alert('❌ Login error: ' + error.message);
+      }
+    }
+
+    // Form Event Listeners
+    document.getElementById('universityLoginForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleLoginSubmit('university');
+    });
+
+    document.getElementById('studentLoginForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleLoginSubmit('student');
+    });
+
+    document.getElementById('employerLoginForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleLoginSubmit('employer');
+    });
+
+    document.getElementById('adminLoginForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('adminUsername').value;
+      const password = document.getElementById('adminPassword').value;
+      
+      try {
+        const response = await fetch('http://127.0.0.1:5000/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role: 'admin' })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          window.location.href = '/admin';
+        } else {
+          alert('❌ ' + result.message);
+        }
+      } catch (error) {
+        alert('❌ Login error: ' + error.message);
+      }
+    });
+
+    // MetaMask Connection
+    async function connectWallet(role) {
+      if (!window.ethereum) {
+        alert('❌ MetaMask is not installed!');
+        return;
+      }
+
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        connectedAccount = accounts[0];
+        walletConnected = true;
+
+        const statusId = role === 'university' ? 'walletStatusUni' : 
+                         role === 'student' ? 'walletStatusStu' : 'walletStatus';
+        const statusDiv = document.getElementById(statusId);
+        
+        statusDiv.innerText = `✅ ${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+        statusDiv.classList.remove('text-gray-400');
+        statusDiv.classList.add('text-green-400');
+
+        if (role === 'employer') {
+          provider = new ethers.providers.Web3Provider(window.ethereum);
+          signer = provider.getSigner();
+          contract = new ethers.Contract(contractAddress, contractABI, signer);
+          getHashCount();
+        }
+
+      } catch (error) {
+        alert('Error connecting: ' + error.message);
+      }
+    }
+
+    // University & Student Form Submission
+    function setupFormHandlers() {
+      document.getElementById('universityForm')?.addEventListener('submit', handleFormSubmit.bind(null, 'uni'));
+      document.getElementById('studentForm')?.addEventListener('submit', handleFormSubmit.bind(null, 'stu'));
+    }
+
+    async function handleFormSubmit(formType, e) {
+      e.preventDefault();
+      
+      if (!connectedAccount) {
+        alert('⚠️ Please connect MetaMask first!');
+        return;
+      }
+
+      const form = e.target;
+      const submitBtn = formType === 'uni' ? document.getElementById('submitBtnUni') : document.getElementById('submitBtnStu');
+      const responseContainer = formType === 'uni' ? document.getElementById('responseContainerUni') : document.getElementById('responseContainerStu');
+      const hashOutput = formType === 'uni' ? document.getElementById('hashOutputUni') : document.getElementById('hashOutputStu');
+      
+      submitBtn.innerText = "⏳ Processing...";
+
+      try {
+        const formData = new FormData(form);
+        const res = await fetch('http://127.0.0.1:5000/submit', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        responseContainer.classList.remove('hidden');
+        hashOutput.innerText = data.hash;
+        submitBtn.innerText = "✅ Success!";
+
+      } catch (err) {
+        alert('Error: ' + err);
+        submitBtn.innerText = "❌ Failed";
+      }
+    }
+
+    function copyHash(type) {
+      const hashOutput = type === 'uni' ? document.getElementById('hashOutputUni') : document.getElementById('hashOutputStu');
+      navigator.clipboard.writeText(hashOutput.innerText);
+      alert('Hash copied!');
+    }
+
+    // Employer Blockchain Functions
+    async function setHash() {
+      if (!walletConnected) { alert("Connect wallet first!"); return; }
+      const input = document.getElementById('hashInput').value.trim();
+      const resultDiv = document.getElementById('setHashResult');
+      try {
+        const tx = await contract.setHash(input);
+        resultDiv.innerHTML = "⏳ Anchoring...";
+        await tx.wait();
+        resultDiv.innerHTML = "✅ Verified on Blockchain!";
+        document.getElementById('hashInput').value = '';
+      } catch (err) { resultDiv.innerHTML = "❌ Error: " + err.message; }
+    }
+
+    async function getLatestHash() {
+      try {
+        const readProvider = new ethers.providers.JsonRpcProvider("https://sepolia.infura.io/v3/88c649d0989d4273b0f42126f8f76647");
+        const readContract = new ethers.Contract(contractAddress, contractABI, readProvider);
+        const hash = await readContract.getLatestHash();
+        document.getElementById('latestHashResult').textContent = hash;
+      } catch (err) { document.getElementById('latestHashResult').textContent = "❌ " + err.message; }
+    }
+
+    async function getHashById() {
+      const id = document.getElementById('hashId').value;
+      if (!id) return;
+      try {
+        const readProvider = new ethers.providers.JsonRpcProvider("https://sepolia.infura.io/v3/88c649d0989d4273b0f42126f8f76647");
+        const readContract = new ethers.Contract(contractAddress, contractABI, readProvider);
+        const hash = await readContract.getHash(parseInt(id));
+        document.getElementById('hashByIdResult').textContent = hash;
+      } catch (err) { document.getElementById('hashByIdResult').textContent = "❌ Not found"; }
+    }
+
+    async function getHashCount() {
+      try {
+        const readProvider = new ethers.providers.JsonRpcProvider("https://sepolia.infura.io/v3/88c649d0989d4273b0f42126f8f76647");
+        const readContract = new ethers.Contract(contractAddress, contractABI, readProvider);
+        const count = await readContract.getHashCount();
+        document.getElementById('hashCountResult').textContent = count.toString();
+      } catch (err) { document.getElementById('hashCountResult').textContent = "0"; }
+    }
+
+    async function checkTampering() {
+      const input = document.getElementById('verifyInput').value.trim();
+      const resultDiv = document.getElementById('tamperResult');
+      const downloadBtn = document.getElementById('downloadBtn');
+      
+      if (!input) return;
+      
+      try {
+        const readProvider = new ethers.providers.JsonRpcProvider("https://sepolia.infura.io/v3/88c649d0989d4273b0f42126f8f76647");
+        const readContract = new ethers.Contract(contractAddress, contractABI, readProvider);
+        const hashes = await readContract.getAllHashes();
+        const found = hashes.some(h => h === input);
+        
+        if (found) {
+          resultDiv.innerHTML = "✅ <span class='text-green-400'>Authentic & Verified</span>";
+          // Store the verified hash for download
+          sessionStorage.setItem('verifiedHash', input);
+          downloadBtn.classList.remove('hidden');
+        } else {
+          resultDiv.innerHTML = "❌ <span class='text-red-400'>Tampering Detected</span>";
+          downloadBtn.classList.add('hidden');
+          sessionStorage.removeItem('verifiedHash');
+        }
+      } catch (err) { 
+        resultDiv.innerHTML = "❌ Error"; 
+        downloadBtn.classList.add('hidden');
+      }
+    }
+
+    async function downloadCertificate() {
+      const hash = sessionStorage.getItem('verifiedHash');
+      if (!hash) {
+        alert('❌ No verified certificate found!');
+        return;
+      }
+
+      try {
+        const response = await fetch(`http://127.0.0.1:5000/download-certificate?hash=${encodeURIComponent(hash)}`);
+        
+        if (response.ok) {
+          // Get filename from Content-Disposition header
+          const disposition = response.headers.get('Content-Disposition');
+          let filename = 'certificate.jpg';
+          if (disposition) {
+            const filenameMatch = disposition.match(/filename="(.+)"/);
+            if (filenameMatch) filename = filenameMatch[1];
+          }
+
+          // Download the file
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+          
+          alert('✅ Certificate downloaded successfully!');
+        } else {
+          alert('❌ Certificate not found!');
+        }
+      } catch (err) {
+        alert('❌ Error downloading certificate: ' + err.message);
+      }
+    }
+
+    async function getAllHashes() {
+      try {
+        const readProvider = new ethers.providers.JsonRpcProvider("https://sepolia.infura.io/v3/88c649d0989d4273b0f42126f8f76647");
+        const readContract = new ethers.Contract(contractAddress, contractABI, readProvider);
+        const all = await readContract.getAllHashes();
+        document.getElementById('allHashesResult').textContent = all.map((h, i) => `[Cert #${i}] ${h}`).join("\n");
+      } catch (err) { document.getElementById('allHashesResult').textContent = "❌ " + err.message; }
+    }
+
+    setupFormHandlers();
+  </script>
+</body>
+</html>
