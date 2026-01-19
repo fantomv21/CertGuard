@@ -3,25 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Certificate Verification</title>
+  <title>Certificate Verification Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
   <style>
     body { background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81); }
     pre::-webkit-scrollbar { height: 8px; }
     pre::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }
-    
-    /* Extra "Pop" Animation Class */
     .btn-pop {
       transition: all 0.2s ease-in-out;
     }
     .btn-pop:hover {
-      transform: scale(1.05); /* Grows slightly */
-      filter: brightness(1.1); /* Gets brighter */
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); /* Adds shadow */
+      transform: scale(1.05);
+      filter: brightness(1.1);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
     }
     .btn-pop:active {
-      transform: scale(0.95); /* Shrinks when clicked */
+      transform: scale(0.95);
     }
   </style>
 </head>
@@ -29,220 +26,221 @@
 
   <header class="mb-10 text-center">
     <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400 drop-shadow-lg">
-      🎓 Certificate Verification Vault
+      🎓 Certificate Verification Portal
     </h1>
-    <p class="text-indigo-300 mt-2 text-sm font-mono tracking-wider">(Official Blockchain Registry)</p>
+    <p class="text-indigo-300 mt-2 text-sm font-mono tracking-wider">Recruiter & Employer Access</p>
   </header>
 
-  <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+  <main class="w-full max-w-4xl">
     
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-6 shadow-lg">
-      <h3 class="text-xl font-bold text-cyan-300 mb-4">🦊 Employer/University Login</h3>
-      <button onclick="connectWallet()" id="connectBtn" class="btn-pop w-full bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold py-3 rounded-xl shadow-md">
-        Connect MetaMask
-      </button>
-      <div id="walletStatus" class="mt-4 text-center text-sm font-mono text-gray-400 bg-black/30 py-2 rounded-lg border border-gray-700">
-        🔴 Wallet not connected
+    <!-- Verify Certificate -->
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-8 shadow-lg mb-8">
+      <h2 class="text-2xl font-bold text-cyan-300 mb-6">🔍 Verify Certificate</h2>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-400 mb-2">Certificate Hash</label>
+          <input type="text" id="searchHash" placeholder="Paste the certificate hash from approved list..." 
+            class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        
+        <button onclick="verifyCertificate()" class="btn-pop w-full bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold py-3 rounded-lg shadow-md">
+          🔐 Verify Certificate
+        </button>
+
+        <div id="verifyStatus" class="text-sm text-gray-400 hidden"></div>
       </div>
     </div>
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-green-500/30 rounded-2xl p-6 shadow-lg">
-      <h3 class="text-xl font-bold text-green-400 mb-4">⚓ Anchor Certificate</h3>
-      <div class="flex flex-col gap-3">
-        <input type="text" id="hashInput" placeholder="Paste Hash from Admin Portal..." class="w-full px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 outline-none text-sm font-mono transition focus:border-green-500 focus:ring-1 focus:ring-green-500" />
-        <button onclick="setHash()" class="btn-pop w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold py-3 rounded-xl shadow-md">
-          Verify on Chain
+    <!-- Certificate Details -->
+    <div id="certificateDetailsContainer" class="bg-gray-900/60 backdrop-blur-xl border border-green-500/30 rounded-2xl p-8 shadow-lg mb-8 hidden">
+      <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+        <h2 class="text-2xl font-bold text-green-300">✅ Certificate Details</h2>
+        <span class="text-xs text-green-400 px-3 py-1 bg-green-900/30 border border-green-500/50 rounded-full">Verified</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <div class="text-gray-400 text-sm">Student Name</div>
+          <div id="certName" class="text-xl font-bold text-white mt-1">--</div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <div class="text-gray-400 text-sm">Performance / CGPA</div>
+          <div id="certPerformance" class="text-xl font-bold text-yellow-400 mt-1">--</div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <div class="text-gray-400 text-sm">Location</div>
+          <div id="certLocation" class="text-lg font-semibold text-white mt-1">--</div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <div class="text-gray-400 text-sm">Date</div>
+          <div id="certDate" class="text-lg font-semibold text-white mt-1">--</div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <div class="text-gray-400 text-sm">Approved By</div>
+          <div id="certApprovedBy" class="text-lg font-semibold text-blue-300 mt-1">--</div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <div class="text-gray-400 text-sm">Approval Date</div>
+          <div id="certApprovedAt" class="text-lg font-semibold text-white mt-1">--</div>
+        </div>
+      </div>
+
+      <div class="bg-gray-800 rounded-lg p-4 mb-6">
+        <div class="text-gray-400 text-sm mb-2">Certificate Hash</div>
+        <div id="certHash" class="text-xs font-mono text-gray-300 break-all bg-gray-900 p-3 rounded border border-gray-700">--</div>
+      </div>
+
+      <div class="bg-gray-800 rounded-lg p-4 mb-6">
+        <div class="text-gray-400 text-sm mb-2">Blockchain Transaction</div>
+        <div id="certBlockchainTx" class="text-xs font-mono text-indigo-300 break-all bg-gray-900 p-3 rounded border border-gray-700">--</div>
+      </div>
+
+      <div class="flex gap-4">
+        <button onclick="downloadCertificate()" class="btn-pop flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold py-3 rounded-lg shadow-md">
+          📥 Download Certificate
+        </button>
+        <button onclick="shareVerification()" class="btn-pop flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-3 rounded-lg shadow-md">
+          📤 Share Verification
         </button>
       </div>
-      <div id="setHashResult" class="mt-4 text-xs font-mono text-green-300 min-h-[20px]"></div>
     </div>
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-purple-500/30 rounded-2xl p-6 shadow-lg">
-      <h3 class="text-xl font-bold text-purple-300 mb-4">🕒 Latest Entry</h3>
-      <button onclick="getLatestHash()" class="btn-pop w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold py-2 rounded-xl shadow-md mb-4">Fetch Latest</button>
-      <pre id="latestHashResult" class="text-xs text-purple-200 font-mono bg-black/30 p-3 rounded-lg overflow-x-auto">No data fetched yet.</pre>
+    <!-- Error Message -->
+    <div id="errorContainer" class="bg-red-900/30 border border-red-500/50 rounded-2xl p-6 mb-8 hidden">
+      <div class="text-red-400 font-bold mb-2">❌ Verification Failed</div>
+      <div id="errorMessage" class="text-sm text-gray-300">--</div>
     </div>
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-orange-500/30 rounded-2xl p-6 shadow-lg">
-      <h3 class="text-xl font-bold text-orange-300 mb-4">🔍 Search by ID</h3>
-      <div class="flex gap-3 mb-4">
-        <input type="number" id="hashId" placeholder="ID" min="0" class="w-20 px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 outline-none text-center focus:border-orange-500 focus:ring-1 focus:ring-orange-500" />
-        <button onclick="getHashById()" class="btn-pop flex-1 bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold py-2 rounded-xl shadow-md">Check</button>
+    <!-- Blockchain Info -->
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-purple-500/30 rounded-2xl p-8 shadow-lg">
+      <h3 class="text-xl font-bold text-purple-300 mb-4">ℹ️ How It Works</h3>
+      <div class="space-y-3 text-sm text-gray-400">
+        <p>✅ <strong>Step 1:</strong> Student uploads certificate and creates hash</p>
+        <p>✅ <strong>Step 2:</strong> University admin reviews and approves</p>
+        <p>✅ <strong>Step 3:</strong> University pushes to blockchain for permanent storage</p>
+        <p>✅ <strong>Step 4:</strong> Recruiters use the hash to verify and download</p>
+        <p class="text-cyan-400 mt-4">🔒 All data is cryptographically verified on the blockchain</p>
       </div>
-      <pre id="hashByIdResult" class="text-xs text-orange-200 font-mono bg-black/30 p-3 rounded-lg overflow-x-auto">Waiting...</pre>
-    </div>
-
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-yellow-500/30 rounded-2xl p-6 shadow-lg flex flex-col items-center justify-center">
-      <h3 class="text-xl font-bold text-yellow-300 mb-2">📊 Total Certificates</h3>
-      <div id="hashCountResult" class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-yellow-500 my-4">--</div>
-      <button onclick="getHashCount()" class="btn-pop text-sm bg-yellow-600/30 text-yellow-200 font-semibold py-1 px-4 rounded-full border border-yellow-500/30 hover:bg-yellow-600/50">Refresh</button>
-    </div>
-
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-blue-500/30 rounded-2xl p-6 shadow-lg">
-      <h3 class="text-xl font-bold text-blue-300 mb-4">🛡️ Verify Authenticity</h3>
-      <div class="flex flex-col gap-3">
-        <input type="text" id="verifyInput" placeholder="Paste Certificate Hash to Check..." class="w-full px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 outline-none text-xs font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
-        <button onclick="checkTampering()" class="btn-pop w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-2 rounded-xl shadow-md">
-          Check Integrity
-        </button>
-      </div>
-      <div id="tamperResult" class="mt-4 text-xs font-bold text-center min-h-[20px]"></div>
-    </div>
-
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-pink-500/30 rounded-2xl p-6 shadow-lg md:col-span-2 lg:col-span-3">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-xl font-bold text-pink-300">📚 Registry History</h3>
-        <button onclick="getAllHashes()" class="btn-pop bg-gradient-to-r from-pink-600 to-rose-600 text-white font-bold py-2 px-6 rounded-xl shadow-md text-sm">Load Full Ledger</button>
-      </div>
-      <pre id="allHashesResult" class="text-xs text-pink-200 font-mono bg-black/30 p-4 rounded-xl h-48 overflow-y-auto">Click 'Load Full Ledger' to view all verified certificates.</pre>
     </div>
 
   </main>
 
   <script>
-    // ✅ PERMANENT SEPOLIA ADDRESS
-    const contractAddress = "0x667d9267b6aa6bf8bcef057f9b621240ee0c0389"; 
-    
-    const contractABI = [
-      {"inputs":[{"internalType":"string","name":"_data","type":"string"}],"name":"setHash","outputs":[],"stateMutability":"nonpayable","type":"function"},
-      {"inputs":[],"name":"getAllHashes","outputs":[{"internalType":"bytes32[]","name":"","type":"bytes32[]"}],"stateMutability":"view","type":"function"},
-      {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"getHash","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"},
-      {"inputs":[],"name":"getHashCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-      {"inputs":[],"name":"getLatestHash","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"}
-    ];
+    let currentCertificate = null;
 
-    let provider, signer, contract, walletConnected = false;
+    async function verifyCertificate() {
+      const hash = document.getElementById('searchHash').value.trim();
+      const statusDiv = document.getElementById('verifyStatus');
+      const errorDiv = document.getElementById('errorContainer');
+      const detailsDiv = document.getElementById('certificateDetailsContainer');
 
-    // Helper: Get best provider (MetaMask if available, otherwise Infura)
-    function getReadProvider() {
-      if (window.ethereum) {
-        return new ethers.providers.Web3Provider(window.ethereum);
-      } else {
-        return new ethers.providers.JsonRpcProvider("https://sepolia.infura.io/v3/88c649d0989d4273b0f42126f8f76647");
-      }
-    }
-
-    async function connectWallet() {
-      if (!window.ethereum) { alert("Please use MetaMask App Browser!"); return; }
-      try {
-        provider = new ethers.providers.Web3Provider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        signer = provider.getSigner();
-        contract = new ethers.Contract(contractAddress, contractABI, signer);
-        walletConnected = true;
-        
-        const address = await signer.getAddress();
-        document.getElementById("walletStatus").innerHTML = `🟢 Employer ID: <span class="text-cyan-300">${address.substring(0,6)}...</span>`;
-        document.getElementById("connectBtn").innerText = "Connected";
-        document.getElementById("connectBtn").classList.add("opacity-50");
-        
-        getHashCount();
-      } catch (err) { alert(err.message); }
-    }
-
-    async function setHash() {
-      if (!walletConnected) { alert("Connect Wallet first!"); return; }
-      const input = document.getElementById("hashInput").value.trim();
-      const resultDiv = document.getElementById("setHashResult");
-      try {
-        const tx = await contract.setHash(input);
-        resultDiv.innerHTML = "⏳ Anchoring to Blockchain...";
-        await tx.wait();
-        resultDiv.innerHTML = "✅ Verified & Anchored!";
-        getHashCount(); getLatestHash();
-      } catch (err) { resultDiv.innerHTML = "❌ Error: " + err.message; }
-    }
-
-    async function getHashById() {
-      const id = document.getElementById("hashId").value;
-      const resultDiv = document.getElementById("hashByIdResult");
-      
-      // Validation: ID must be entered
-      if (id === "" || id < 0) {
-        resultDiv.innerText = "⚠️ Please enter a valid ID (0, 1, 2...)";
+      if (!hash) {
+        statusDiv.classList.remove('hidden');
+        statusDiv.className = 'text-sm text-red-400 hidden';
+        statusDiv.textContent = '⚠️ Please enter a certificate hash';
+        statusDiv.classList.add('flex');
         return;
       }
-      
-      resultDiv.innerText = "Querying Ledger...";
+
+      statusDiv.classList.remove('hidden');
+      statusDiv.className = 'text-sm text-gray-400';
+      statusDiv.textContent = '⏳ Verifying certificate...';
+
       try {
-        const readProvider = getReadProvider();
-        const viewContract = new ethers.Contract(contractAddress, contractABI, readProvider);
-        const hash = await viewContract.getHash(id);
-        resultDiv.innerText = hash;
+        const res = await fetch(`/verify-certificate?hash=${encodeURIComponent(hash)}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorDiv.classList.remove('hidden');
+          detailsDiv.classList.add('hidden');
+          document.getElementById('errorMessage').textContent = data.error || 'Certificate not found or not approved';
+          statusDiv.classList.add('hidden');
+          return;
+        }
+
+        // Certificate found and verified
+        currentCertificate = data;
+        errorDiv.classList.add('hidden');
+        statusDiv.classList.add('hidden');
+
+        // Populate details
+        document.getElementById('certName').textContent = data.student_name;
+        document.getElementById('certPerformance').textContent = data.performance;
+        document.getElementById('certLocation').textContent = data.location;
+        document.getElementById('certDate').textContent = data.date;
+        document.getElementById('certApprovedBy').textContent = data.approved_by || 'University Admin';
+        document.getElementById('certApprovedAt').textContent = data.approved_at ? new Date(data.approved_at).toLocaleString() : '--';
+        document.getElementById('certHash').textContent = data.hash;
+        document.getElementById('certBlockchainTx').textContent = data.blockchain_tx_hash || 'N/A';
+
+        detailsDiv.classList.remove('hidden');
       } catch (err) {
-        console.error(err);
-        resultDiv.innerText = "❌ Error: ID not found or Network Issue.";
+        errorDiv.classList.remove('hidden');
+        detailsDiv.classList.add('hidden');
+        document.getElementById('errorMessage').textContent = 'Error: ' + err.message;
+        statusDiv.classList.add('hidden');
       }
     }
 
-    // 🔴 UPDATED FUNCTION: Simulates Contract Hashing 🔴
-    async function checkTampering() {
-        const pythonHash = document.getElementById("verifyInput").value.trim();
-        const resultDiv = document.getElementById("tamperResult");
+    async function downloadCertificate() {
+      if (!currentCertificate) {
+        alert('No certificate selected');
+        return;
+      }
 
-        if(!pythonHash) {
-            resultDiv.innerHTML = "⚠️ Please paste the Python Hash.";
-            return;
+      try {
+        const response = await fetch(`/download-certificate?hash=${encodeURIComponent(currentCertificate.hash)}`);
+        
+        if (!response.ok) {
+          alert('Failed to download certificate');
+          return;
         }
 
-        resultDiv.innerHTML = "⚙️ Simulating Smart Contract & Scanning...";
-
-        try {
-            // 1. Convert Input (Python Hash) -> Blockchain Hash (Keccak256)
-            // This mimics the Smart Contract logic: keccak256(abi.encodePacked(_data))
-            const calculatedBlockchainHash = ethers.utils.keccak256(ethers.utils.toUtf8Bytes(pythonHash));
-            
-            console.log("Input:", pythonHash);
-            console.log("Calculated:", calculatedBlockchainHash);
-
-            // 2. Fetch the real list from Blockchain
-            const readProvider = getReadProvider();
-            const viewContract = new ethers.Contract(contractAddress, contractABI, readProvider);
-            const allHashes = await viewContract.getAllHashes();
-            
-            // 3. Compare the Calculated Hash against the list
-            const exists = allHashes.includes(calculatedBlockchainHash);
-
-            if (exists) {
-                resultDiv.innerHTML = `
-                  <div class="bg-green-900/30 border border-green-500 rounded p-2 mt-2">
-                    <div class="text-green-400 font-bold text-sm">✅ AUTHENTIC</div>
-                    <div class="text-gray-400 text-[10px] mt-1">Python Hash verified against Blockchain Record.</div>
-                  </div>`;
-            } else {
-                resultDiv.innerHTML = `
-                  <div class="bg-red-900/30 border border-red-500 rounded p-2 mt-2">
-                    <div class="text-red-400 font-bold text-sm">❌ TAMPERED / INVALID</div>
-                    <div class="text-gray-400 text-[10px] mt-1">This hash does not exist on the chain.</div>
-                  </div>`;
-            }
-
-        } catch(err) {
-            resultDiv.innerHTML = "Error: " + err.message;
-        }
+        // Get the blob and create download link
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${currentCertificate.student_name}_certificate.jpg`;
+        document.body.appendChild(link);
+        link.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(link);
+      } catch (err) {
+        alert('Error downloading certificate: ' + err.message);
+      }
     }
 
-    async function getHashCount() {
-      try {
-        const viewContract = new ethers.Contract(contractAddress, contractABI, getReadProvider());
-        document.getElementById("hashCountResult").innerText = await viewContract.getHashCount();
-      } catch (err) {}
+    function shareVerification() {
+      if (!currentCertificate) {
+        alert('No certificate selected');
+        return;
+      }
+
+      const shareText = `Certificate Verified ✅\n\nStudent: ${currentCertificate.student_name}\nPerformance: ${currentCertificate.performance}\nApproved By: ${currentCertificate.approved_by}\nBlockchain TX: ${currentCertificate.blockchain_tx_hash}\n\nHash: ${currentCertificate.hash}`;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'Certificate Verification',
+          text: shareText
+        });
+      } else {
+        // Fallback: copy to clipboard
+        navigator.clipboard.writeText(shareText).then(() => {
+          alert('✅ Verification details copied to clipboard');
+        }).catch(() => {
+          alert('Share functionality not available');
+        });
+      }
     }
 
-    async function getLatestHash() {
-      try {
-        const viewContract = new ethers.Contract(contractAddress, contractABI, getReadProvider());
-        document.getElementById("latestHashResult").innerText = await viewContract.getLatestHash();
-      } catch (err) {}
-    }
-
-    async function getAllHashes() {
-      try {
-        const viewContract = new ethers.Contract(contractAddress, contractABI, getReadProvider());
-        const all = await viewContract.getAllHashes();
-        document.getElementById("allHashesResult").innerText = all.map((h, i) => `[Cert #${i}] ${h}`).join("\n");
-      } catch (err) {}
-    }
+    // Allow Enter key to verify
+    document.getElementById('searchHash').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        verifyCertificate();
+      }
+    });
   </script>
 </body>
 </html>

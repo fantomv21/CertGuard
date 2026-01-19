@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Certificate Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-200 font-sans p-6">
+
+  <!-- Notification System -->
+  <div id="notification" class="fixed top-4 right-4 max-w-sm p-4 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300" style="z-index: 10000; transform: translateZ(0);">
+    <div id="notificationContent" class="flex items-start gap-3">
+      <span id="notificationIcon" class="text-2xl"></span>
+      <div>
+        <p id="notificationTitle" class="font-semibold"></p>
+        <p id="notificationMsg" class="text-sm mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">
+          🎓 University Certificate Dashboard
+        </h1>
+        <p class="text-gray-400 mt-2" id="universityInfo">-- Loading --</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="connectWallet()" id="walletBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg font-semibold">
+          💰 Connect Wallet
+        </button>
+        <button onclick="logout()" class="bg-red-600 hover:bg-red-500 text-white px-6 py-2 rounded-lg">
+          🚪 Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Wallet Info Bar -->
+    <div id="walletInfo" class="hidden mb-6 bg-indigo-900/30 border border-indigo-500/50 rounded-xl p-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <p class="text-indigo-300 text-sm">Connected Wallet:</p>
+          <p id="walletAddress" class="text-white font-mono text-sm">--</p>
+        </div>
+        <button onclick="disconnectWallet()" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg text-sm">
+          Disconnect
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-purple-500/30 rounded-2xl p-6">
+        <div class="text-purple-300 text-sm mb-2">Total Certificates</div>
+        <div id="totalCerts" class="text-4xl font-bold text-white">--</div>
+      </div>
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-orange-500/30 rounded-2xl p-6">
+        <div class="text-orange-300 text-sm mb-2">Pending Approval</div>
+        <div id="pendingCerts" class="text-4xl font-bold text-white">--</div>
+      </div>
+      <div class="bg-gray-900/60 backdrop-blur-xl border border-green-500/30 rounded-2xl p-6">
+        <div class="text-green-300 text-sm mb-2">Approved</div>
+        <div id="approvedCerts" class="text-4xl font-bold text-white">--</div>
+      </div>
+    </div>
+
+    <!-- Upload Certificate Section -->
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-8 mb-8">
+      <h2 class="text-2xl font-bold text-cyan-300 mb-6">📤 Upload Certificate</h2>
+      
+      <form id="uploadForm" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gray-400 mb-2">Student Name</label>
+            <input type="text" id="studentName" required placeholder="e.g. John Doe"
+              class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-400 mb-2">Performance / CGPA</label>
+            <input type="number" id="performance" step="0.01" required placeholder="e.g. 9.5"
+              class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-400 mb-2">Location</label>
+            <input type="text" id="location" required placeholder="e.g. Engineering Building"
+              class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-400 mb-2">Certificate Date</label>
+            <input type="date" id="certDate" required
+              class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-400 mb-2">Certificate File</label>
+          <input type="file" id="certificateFile" accept="image/*" required
+            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold py-3 rounded-lg hover:from-cyan-500 hover:to-blue-500 transition">
+          ✅ Upload Certificate
+        </button>
+        <div id="uploadStatus" class="text-sm text-gray-400 hidden"></div>
+      </form>
+    </div>
+
+    <!-- Pending Requests Section -->
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-orange-500/30 rounded-2xl p-8 mb-8">
+      <h2 class="text-2xl font-bold text-orange-300 mb-6">⏳ Pending Approval Requests</h2>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-800">
+            <tr>
+              <th class="px-4 py-3 text-left text-gray-400">ID</th>
+              <th class="px-4 py-3 text-left text-gray-400">Student Name</th>
+              <th class="px-4 py-3 text-left text-gray-400">Performance</th>
+              <th class="px-4 py-3 text-left text-gray-400">Location</th>
+              <th class="px-4 py-3 text-left text-gray-400">Date</th>
+              <th class="px-4 py-3 text-left text-gray-400">Hash</th>
+              <th class="px-4 py-3 text-left text-gray-400">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody" class="divide-y divide-gray-700">
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-gray-500">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- All Certificates Section -->
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-green-500/30 rounded-2xl p-8">
+      <h2 class="text-2xl font-bold text-green-300 mb-6">📜 All Certificates</h2>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-800">
+            <tr>
+              <th class="px-4 py-3 text-left text-gray-400">ID</th>
+              <th class="px-4 py-3 text-left text-gray-400">Student Name</th>
+              <th class="px-4 py-3 text-left text-gray-400">Performance</th>
+              <th class="px-4 py-3 text-left text-gray-400">Status</th>
+              <th class="px-4 py-3 text-left text-gray-400">Approved</th>
+              <th class="px-4 py-3 text-left text-gray-400">Approved By</th>
+              <th class="px-4 py-3 text-left text-gray-400">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="allCertsTableBody" class="divide-y divide-gray-700">
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-gray-500">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Blockchain Storage Section -->
+    <div class="mt-12 bg-gray-900/40 backdrop-blur-xl border border-indigo-500/30 rounded-2xl p-8">
+      <h2 class="text-2xl font-bold text-indigo-300 mb-6">⛓️ Blockchain Storage</h2>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-800">
+            <tr>
+              <th class="px-4 py-3 text-left text-gray-400">ID</th>
+              <th class="px-4 py-3 text-left text-gray-400">Student Name</th>
+              <th class="px-4 py-3 text-left text-gray-400">Performance</th>
+              <th class="px-4 py-3 text-left text-gray-400">Location</th>
+              <th class="px-4 py-3 text-left text-gray-400">Hash</th>
+              <th class="px-4 py-3 text-left text-gray-400">Timestamp</th>
+              <th class="px-4 py-3 text-left text-gray-400">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="blockchainTableBody" class="divide-y divide-gray-700">
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-gray-500">Loading blockchain...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approve Modal -->
+  <div id="approveModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div class="bg-gray-900 border border-green-500/30 rounded-2xl p-8 max-w-md w-full mx-4">
+      <h3 class="text-2xl font-bold text-green-300 mb-6">Approve Certificate</h3>
+      
+      <div id="modalDetails" class="bg-gray-800 rounded-lg p-4 mb-6 space-y-2 text-sm">
+        <div>
+          <span class="text-gray-400">Student:</span>
+          <span id="modalStudent" class="ml-2 text-white font-semibold">--</span>
+        </div>
+        <div>
+          <span class="text-gray-400">Performance:</span>
+          <span id="modalPerformance" class="ml-2 text-white font-semibold">--</span>
+        </div>
+        <div>
+          <span class="text-gray-400">Hash:</span>
+          <span id="modalHash" class="ml-2 text-white font-mono text-xs break-all">--</span>
+        </div>
+      </div>
+
+      <button type="button" onclick="viewCertificateImage()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-semibold mb-4 text-sm">
+        👁️ View Certificate
+      </button>
+
+      <form id="approveForm" class="space-y-4">
+        <input type="hidden" id="approveCertId" />
+        
+        <div id="txHashStatus" class="text-xs text-gray-400 hidden">
+          <p id="txHashText"></p>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="button" onclick="generateBlockchainTx()" id="generateTxBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white py-2 rounded-lg font-semibold text-sm">
+            ⛓️ Generate TX
+          </button>
+          <button type="submit" class="flex-1 bg-green-600 hover:bg-green-500 text-white py-2 rounded-lg font-semibold text-sm">
+            ✅ Approve
+          </button>
+          <button type="button" onclick="rejectFromModal()" class="flex-1 bg-red-600 hover:bg-red-500 text-white py-2 rounded-lg font-semibold text-sm">
+            ❌ Reject
+          </button>
+        </div>
+
+        <button type="button" onclick="closeApproveModal()" class="w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg font-semibold">
+          🚪 Close
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Blockchain Details Modal -->
+  <div id="blockchainModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div class="bg-gray-900 border border-indigo-500/30 rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-2xl font-bold text-indigo-300 mb-6">⛓️ Blockchain Certificate Details</h3>
+      
+      <div class="bg-gray-800 rounded-lg p-6 space-y-4 text-sm">
+        <div class="grid grid-cols-3 gap-4">
+          <div class="col-span-1">
+            <span class="text-gray-400 block mb-1">Certificate ID:</span>
+            <span id="bcModalId" class="text-white font-mono font-semibold">--</span>
+          </div>
+          <div class="col-span-2">
+            <span class="text-gray-400 block mb-1">Student Name:</span>
+            <span id="bcModalStudent" class="text-white font-semibold">--</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="text-gray-400 block mb-1">Performance:</span>
+            <span id="bcModalPerformance" class="text-white font-semibold">--</span>
+          </div>
+          <div>
+            <span class="text-gray-400 block mb-1">Location:</span>
+            <span id="bcModalLocation" class="text-white font-semibold">--</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-gray-400 block mb-1">Date:</span>
+          <span id="bcModalDate" class="text-white font-semibold">--</span>
+        </div>
+
+        <div>
+          <span class="text-gray-400 block mb-1">Certificate Hash:</span>
+          <div class="bg-gray-900 p-3 rounded mt-1 break-all">
+            <code id="bcModalHash" class="text-indigo-300 font-mono text-xs">--</code>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-gray-400 block mb-1">Blockchain TX Hash:</span>
+          <div class="bg-gray-900 p-3 rounded mt-1 break-all">
+            <code id="bcModalTxHash" class="text-green-300 font-mono text-xs">--</code>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-gray-400 block mb-1">Wallet Address:</span>
+          <div class="bg-gray-900 p-3 rounded mt-1 break-all">
+            <code id="bcModalWallet" class="text-yellow-300 font-mono text-xs">--</code>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-gray-400 block mb-1">Timestamp:</span>
+          <span id="bcModalTimestamp" class="text-white font-semibold">--</span>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeBlockchainModal()" class="w-full mt-6 bg-gray-700 hover:bg-gray-600 text-white py-3 rounded-lg font-semibold">
+        🚪 Close
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let currentCertId = null;
+    let generatedTxHash = null;
+    let connectedWallet = null;
+
+    // Notification System
+    function showNotification(title, message, type = 'info') {
+      const notif = document.getElementById('notification');
+      const icon = document.getElementById('notificationIcon');
+      const titleEl = document.getElementById('notificationTitle');
+      const msgEl = document.getElementById('notificationMsg');
+
+      const iconMap = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const colorMap = {
+        success: 'bg-green-900/80 border-l-4 border-green-500 text-green-100',
+        error: 'bg-red-900/80 border-l-4 border-red-500 text-red-100',
+        warning: 'bg-yellow-900/80 border-l-4 border-yellow-500 text-yellow-100',
+        info: 'bg-blue-900/80 border-l-4 border-blue-500 text-blue-100'
+      };
+
+      icon.textContent = iconMap[type] || iconMap.info;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      notif.className = `fixed top-4 right-4 max-w-sm p-4 rounded-lg shadow-lg transition-opacity duration-300 ${colorMap[type]}`;
+      notif.style.opacity = '1';
+      notif.style.pointerEvents = 'auto';
+
+      setTimeout(() => {
+        notif.style.opacity = '0';
+        notif.style.pointerEvents = 'none';
+      }, 4000);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      const storedUser = localStorage.getItem('university_user');
+      if (storedUser) {
+        currentUser = JSON.parse(storedUser);
+        document.getElementById('universityInfo').textContent = `Logged in as: ${currentUser.username}`;
+        loadData();
+      } else {
+        // Redirect to login
+        window.location.href = '/';
+      }
+    });
+
+    function loadData() {
+      if (!currentUser) return;
+      loadStats();
+      loadPendingRequests();
+      loadAllCertificates();
+      loadBlockchainStorage();
+    }
+
+    async function loadStats() {
+      try {
+        const pendingRes = await fetch(`/university/student-requests?university=${currentUser.username}`);
+        if (!pendingRes.ok) throw new Error(`HTTP ${pendingRes.status}`);
+        const pendingData = await pendingRes.json();
+        
+        const allRes = await fetch(`/university/certificates?university=${currentUser.username}`);
+        if (!allRes.ok) throw new Error(`HTTP ${allRes.status}`);
+        const allData = await allRes.json();
+        
+        document.getElementById('totalCerts').textContent = allData.length;
+        document.getElementById('pendingCerts').textContent = pendingData.length;
+        
+        const approved = allData.filter(c => c.approved === 1).length;
+        document.getElementById('approvedCerts').textContent = approved;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadPendingRequests() {
+      try {
+        const res = await fetch(`/university/student-requests?university=${currentUser.username}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const requests = await res.json();
+        
+        const tbody = document.getElementById('pendingTableBody');
+        tbody.innerHTML = '';
+        
+        if (requests.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">No pending requests</td></tr>';
+          return;
+        }
+        
+        requests.forEach(req => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-800/50';
+          tr.innerHTML = `
+            <td class="px-4 py-3">${req.id}</td>
+            <td class="px-4 py-3 font-semibold">${req.student_name}</td>
+            <td class="px-4 py-3">${req.performance}</td>
+            <td class="px-4 py-3">${req.location}</td>
+            <td class="px-4 py-3">${req.date}</td>
+            <td class="px-4 py-3 text-gray-400 text-xs font-mono truncate">${req.hash.substring(0, 16)}...</td>
+            <td class="px-4 py-3">
+              <button onclick="openApproveModal(${req.id}, '${req.student_name}', ${req.performance}, '${req.hash}')" 
+                class="bg-green-600 hover:bg-green-500 text-white px-3 py-1 rounded text-xs">
+                ✅ Approve
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadAllCertificates() {
+      try {
+        const res = await fetch(`/university/certificates?university=${currentUser.username}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const certs = await res.json();
+        
+        const tbody = document.getElementById('allCertsTableBody');
+        tbody.innerHTML = '';
+        
+        if (certs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">No certificates</td></tr>';
+          return;
+        }
+        
+        certs.forEach(cert => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-800/50';
+          
+          // Status badge with proper colors
+          let statusBadge = '';
+          if (cert.status === 'approved') {
+            statusBadge = '<span class="px-2 py-1 rounded text-xs bg-green-900/30 text-green-300">approved</span>';
+          } else if (cert.status === 'rejected') {
+            statusBadge = '<span class="px-2 py-1 rounded text-xs bg-red-900/30 text-red-300">rejected</span>';
+          } else {
+            statusBadge = '<span class="px-2 py-1 rounded text-xs bg-yellow-900/30 text-yellow-300">pending</span>';
+          }
+          
+          const approvedText = cert.approved ? '<span class="text-green-400">✅ Yes</span>' : '<span class="text-gray-400">❌ No</span>';
+          
+          tr.innerHTML = `
+            <td class="px-4 py-3">${cert.id}</td>
+            <td class="px-4 py-3 font-semibold">${cert.student_name}</td>
+            <td class="px-4 py-3">${cert.performance}</td>
+            <td class="px-4 py-3">${statusBadge}</td>
+            <td class="px-4 py-3">${approvedText}</td>
+            <td class="px-4 py-3 text-gray-400 text-xs">${cert.approved_by || '--'}</td>
+            <td class="px-4 py-3">
+              <button onclick="window.open('/university/view-certificate?id=${cert.id}', '_blank')" class="text-blue-400 hover:text-blue-300 text-xs mr-2">👁️ View</button>
+              <button onclick="downloadCertificate(${cert.id})" class="text-green-400 hover:text-green-300 text-xs mr-2">⬇️ Download</button>
+              <button onclick="deleteCertificate(${cert.id})" class="text-red-400 hover:text-red-300 text-xs">🗑️ Delete</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadBlockchainStorage() {
+      try {
+        const res = await fetch('/university/blockchain-list');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        
+        const tbody = document.getElementById('blockchainTableBody');
+        tbody.innerHTML = '';
+        
+        if (!data.success || data.certificates.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">No certificates in blockchain storage</td></tr>';
+          return;
+        }
+        
+        data.certificates.forEach(cert => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-800/50';
+          tr.innerHTML = `
+            <td class="px-4 py-3 font-mono text-xs">${cert.id}</td>
+            <td class="px-4 py-3 font-semibold">${cert.student_name}</td>
+            <td class="px-4 py-3">${cert.performance}</td>
+            <td class="px-4 py-3 text-xs">${cert.location}</td>
+            <td class="px-4 py-3 text-xs font-mono text-indigo-300">${cert.hash.substring(0, 16)}...</td>
+            <td class="px-4 py-3 text-xs text-gray-400">${new Date(cert.timestamp).toLocaleDateString()}</td>
+            <td class="px-4 py-3">
+              <button onclick='showBlockchainDetails(${JSON.stringify(cert)})' class="text-indigo-400 hover:text-indigo-300 text-xs">ℹ️ Details</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Upload Form
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData();
+      formData.append('student_name', document.getElementById('studentName').value);
+      formData.append('performance', document.getElementById('performance').value);
+      formData.append('location', document.getElementById('location').value);
+      formData.append('cert_date', document.getElementById('certDate').value);
+      formData.append('certificate', document.getElementById('certificateFile').files[0]);
+      formData.append('university_username', currentUser.username);
+      
+      const statusDiv = document.getElementById('uploadStatus');
+      statusDiv.classList.remove('hidden');
+      statusDiv.className = 'text-sm text-gray-400';
+      statusDiv.textContent = '⏳ Uploading...';
+      
+      try {
+        const res = await fetch('/university/upload', {
+          method: 'POST',
+          body: formData
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        
+        if (result.success) {
+          statusDiv.className = 'text-sm text-green-400';
+          statusDiv.innerHTML = `✅ Success! Hash: <span class="font-mono text-xs">${result.hash}</span>`;
+          document.getElementById('uploadForm').reset();
+          setTimeout(() => {
+            loadData();
+            statusDiv.classList.add('hidden');
+          }, 2000);
+        } else {
+          statusDiv.className = 'text-sm text-red-400';
+          statusDiv.textContent = '❌ Error: ' + result.error;
+        }
+      } catch (err) {
+        statusDiv.className = 'text-sm text-red-400';
+        statusDiv.textContent = '❌ Error: ' + err.message;
+      }
+    });
+
+    // Modal Functions
+    function openApproveModal(certId, studentName, performance, hash) {
+      currentCertId = certId;
+      generatedTxHash = null;
+      document.getElementById('approveCertId').value = certId;
+      document.getElementById('modalStudent').textContent = studentName;
+      document.getElementById('modalPerformance').textContent = performance;
+      document.getElementById('modalHash').textContent = hash;
+      document.getElementById('txHashStatus').classList.add('hidden');
+      document.getElementById('approveModal').classList.remove('hidden');
+    }
+
+    function closeApproveModal() {
+      document.getElementById('approveModal').classList.add('hidden');
+      currentCertId = null;
+      generatedTxHash = null;
+    }
+
+    function showBlockchainDetails(cert) {
+      document.getElementById('bcModalId').textContent = cert.id;
+      document.getElementById('bcModalStudent').textContent = cert.student_name;
+      document.getElementById('bcModalPerformance').textContent = cert.performance;
+      document.getElementById('bcModalLocation').textContent = cert.location;
+      document.getElementById('bcModalDate').textContent = cert.date || '--';
+      document.getElementById('bcModalHash').textContent = cert.hash;
+      document.getElementById('bcModalTxHash').textContent = cert.blockchain_tx_hash || 'N/A';
+      document.getElementById('bcModalWallet').textContent = cert.wallet_address || 'N/A';
+      document.getElementById('bcModalTimestamp').textContent = new Date(cert.timestamp).toLocaleString();
+      document.getElementById('blockchainModal').classList.remove('hidden');
+    }
+
+    function closeBlockchainModal() {
+      document.getElementById('blockchainModal').classList.add('hidden');
+    }
+
+    function generateBlockchainTx() {
+      // Simulate blockchain transaction
+      generatedTxHash = '0x' + Math.random().toString(16).substring(2, 66);
+      
+      const statusDiv = document.getElementById('txHashStatus');
+      statusDiv.classList.remove('hidden');
+      document.getElementById('txHashText').innerHTML = `
+        ✅ Generated TX Hash:<br>
+        <span class="font-mono text-xs text-indigo-300 break-all">${generatedTxHash}</span>
+      `;
+    }
+
+    // Approve Form
+    document.getElementById('approveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!generatedTxHash) {
+        showNotification('TX Hash Required', 'Please generate blockchain transaction first', 'warning');
+        return;
+      }
+      
+      try {
+        const res = await fetch('/university/approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cert_id: currentCertId,
+            university_username: currentUser.username,
+            tx_hash: generatedTxHash
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        
+        if (result.success) {
+          // Check if wallet is connected
+          if (!connectedWallet) {
+            showNotification('Wallet Required', 'Please connect your wallet first before uploading to blockchain', 'warning');
+            return;
+          }
+
+          // Now upload to blockchain
+          const blockchainRes = await fetch('/university/blockchain-upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              cert_id: currentCertId,
+              university_username: currentUser.username,
+              wallet_address: connectedWallet
+            })
+          });
+          if (!blockchainRes.ok) throw new Error(`HTTP ${blockchainRes.status}`);
+          const blockchainResult = await blockchainRes.json();
+          
+          if (blockchainResult.success) {
+            showNotification('Success!', `Certificate approved and uploaded to blockchain! TX: ${blockchainResult.blockchain_tx_hash.slice(0, 12)}...`, 'success');
+          } else {
+            showNotification('Partial Success', result.message + ' | Blockchain upload failed: ' + blockchainResult.message, 'warning');
+          }
+          
+          closeApproveModal();
+          loadData();
+          // Explicitly refresh all certificates to update status display
+          setTimeout(() => {
+            loadPendingRequests();
+            loadAllCertificates();
+          }, 500);
+        } else {
+          showNotification('Approval Failed', result.message, 'error');
+        }
+      } catch (err) {
+        showNotification('Error', err.message, 'error');
+      }
+    });
+
+    function rejectFromModal() {
+      if (!confirm('Are you sure you want to reject this certificate?')) return;
+      
+      fetch('/university/reject', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cert_id: currentCertId })
+      })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(result => {
+        if (result.success) {
+          showNotification('Certificate Rejected', 'Certificate has been rejected', 'info');
+          closeApproveModal();
+          loadData();
+          // Explicitly refresh all certificates to update status display
+          setTimeout(() => {
+            loadPendingRequests();
+            loadAllCertificates();
+          }, 500);
+        } else {
+          showNotification('Rejection Failed', result.message, 'error');
+        }
+      })
+      .catch(err => showNotification('Error', err.message, 'error'));
+    }
+
+    function viewCertificateImage() {
+      if (!currentCertId) {
+        showNotification('Error', 'Certificate ID not found', 'error');
+        return;
+      }
+      window.open(`/university/view-certificate?id=${currentCertId}`, '_blank');
+    }
+
+    function downloadCertificate(certId) {
+      window.location.href = `/university/download-certificate?id=${certId}`;
+    }
+
+    async function deleteCertificate(certId) {
+      if (!confirm('⚠️ Are you sure you want to DELETE this certificate permanently?\n\nThis action cannot be undone!')) {
+        return;
+      }
+      
+      try {
+        const res = await fetch('/university/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cert_id: certId })
+        });
+        
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        
+        if (result.success) {
+          showNotification('Deleted', 'Certificate deleted successfully', 'success');
+          // Refresh all data
+          loadData();
+          setTimeout(() => {
+            loadAllCertificates();
+            loadPendingRequests();
+          }, 300);
+        } else {
+          showNotification('Delete Failed', result.message, 'error');
+        }
+      } catch (err) {
+        showNotification('Error', err.message, 'error');
+      }
+    }
+
+    function connectWallet() {
+      if (connectedWallet) {
+        showNotification('Already Connected', `Wallet already connected: ${connectedWallet.slice(0, 6)}...${connectedWallet.slice(-4)}`, 'info');
+        return;
+      }
+
+      // Check if MetaMask is installed
+      if (typeof window.ethereum === 'undefined') {
+        // MetaMask not found
+        console.log('MetaMask not detected');
+        const useSimulated = confirm('MetaMask not detected.\n\nWould you like to:\nOK = Use Simulated Wallet\nCancel = Install MetaMask');
+        if (useSimulated) {
+          connectSimulatedWallet();
+        } else {
+          showNotification('MetaMask Required', 'Please install MetaMask extension from https://metamask.io', 'warning');
+        }
+        return;
+      }
+
+      // MetaMask is installed, request connection
+      connectMetaMaskWallet();
+    }
+
+    async function connectMetaMaskWallet() {
+      try {
+        // Request account access - this will open MetaMask popup
+        console.log('Opening MetaMask popup to request accounts...');
+        const accounts = await window.ethereum.request({ 
+          method: 'eth_requestAccounts' 
+        });
+        
+        console.log('Accounts returned from MetaMask:', accounts);
+        if (accounts && accounts.length > 0) {
+          connectedWallet = accounts[0];
+          updateWalletUI(connectedWallet, true);
+          showNotification('MetaMask Connected', `Address: ${connectedWallet.slice(0, 6)}...${connectedWallet.slice(-4)}`, 'success');
+        }
+      } catch (error) {
+        console.error('MetaMask connection error:', error);
+        if (error.code === 4001) {
+          showNotification('Connection Rejected', 'You rejected the connection request', 'warning');
+        } else {
+          showNotification('Connection Error', error.message + ' - Make sure MetaMask is installed and enabled', 'error');
+        }
+      }
+    }
+
+    function connectSimulatedWallet() {
+      // Generate simulated wallet address
+      const walletAddress = '0x' + Array.from({length: 40}, () => 
+        Math.floor(Math.random() * 16).toString(16)
+      ).join('');
+      
+      connectedWallet = walletAddress;
+      updateWalletUI(walletAddress, false);
+      
+      showNotification('Simulated Wallet', `Using simulated wallet: ${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`, 'info');
+    }
+
+    function updateWalletUI(address, isMetaMask) {
+      // Update button
+      document.getElementById('walletBtn').textContent = '✅ Wallet Connected';
+      document.getElementById('walletBtn').classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+      document.getElementById('walletBtn').classList.add('bg-green-600', 'hover:bg-green-500');
+      document.getElementById('walletBtn').disabled = true;
+      
+      // Show wallet info
+      document.getElementById('walletInfo').classList.remove('hidden');
+      const addrDisplay = document.getElementById('walletAddress');
+      addrDisplay.textContent = address;
+      
+      // Add MetaMask indicator
+      if (isMetaMask) {
+        addrDisplay.innerHTML = '🦊 ' + address;
+      }
+    }
+
+    function disconnectWallet() {
+      if (!connectedWallet) {
+        showNotification('No Wallet', 'No wallet connected', 'info');
+        return;
+      }
+
+      connectedWallet = null;
+      
+      // Update UI
+      document.getElementById('walletBtn').textContent = '💰 Connect Wallet';
+      document.getElementById('walletBtn').classList.remove('bg-green-600', 'hover:bg-green-500');
+      document.getElementById('walletBtn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+      document.getElementById('walletBtn').disabled = false;
+      
+      document.getElementById('walletInfo').classList.add('hidden');
+      
+      showNotification('Wallet Disconnected', 'Wallet has been disconnected', 'info');
+    }
+
+    // Listen for MetaMask account changes
+    if (typeof window.ethereum !== 'undefined') {
+      window.ethereum.on('accountsChanged', (accounts) => {
+        if (accounts.length === 0) {
+          // User disconnected wallet
+          disconnectWallet();
+        } else if (connectedWallet && accounts[0] !== connectedWallet) {
+          // User switched accounts
+          connectedWallet = accounts[0];
+          document.getElementById('walletAddress').innerHTML = '🦊 ' + connectedWallet;
+          showNotification('Account Switched', `New account: ${connectedWallet.slice(0, 6)}...${connectedWallet.slice(-4)}`, 'info');
+        }
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('university_user');
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

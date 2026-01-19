@@ -16,7 +16,14 @@ CREATE TABLE IF NOT EXISTS projects (
     hash TEXT NOT NULL,
     status TEXT NOT NULL,
     credits INTEGER NOT NULL,
-    image_path TEXT
+    image_path TEXT,
+    uploaded_by TEXT,
+    approved INTEGER DEFAULT 0,
+    approved_by TEXT,
+    approved_at TEXT,
+    blockchain_tx_hash TEXT,
+    recruiter_access INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """
 

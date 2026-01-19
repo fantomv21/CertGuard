@@ -488,7 +488,7 @@
       const password = document.getElementById(passwordId).value;
       
       try {
-        const response = await fetch('http://127.0.0.1:5000/login', {
+        const response = await fetch('/login', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -516,9 +516,31 @@
     }
 
     // Form Event Listeners
-    document.getElementById('universityLoginForm')?.addEventListener('submit', (e) => {
+    document.getElementById('universityLoginForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      handleLoginSubmit('university');
+      
+      const username = document.getElementById('uniUsername').value;
+      const password = document.getElementById('uniPassword').value;
+      
+      try {
+        const response = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role: 'university' })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          // Store user info in localStorage and redirect
+          localStorage.setItem('university_user', JSON.stringify(result.user));
+          window.location.href = '/university';
+        } else {
+          alert('❌ ' + result.message);
+        }
+      } catch (error) {
+        alert('❌ Login error: ' + error.message);
+      }
     });
 
     document.getElementById('studentLoginForm')?.addEventListener('submit', (e) => {
@@ -538,7 +560,7 @@
       const password = document.getElementById('adminPassword').value;
       
       try {
-        const response = await fetch('http://127.0.0.1:5000/login', {
+        const response = await fetch('/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password, role: 'admin' })
@@ -611,7 +633,7 @@
 
       try {
         const formData = new FormData(form);
-        const res = await fetch('http://127.0.0.1:5000/submit', { method: 'POST', body: formData });
+        const res = await fetch('/submit', { method: 'POST', body: formData });
         const data = await res.json();
 
         responseContainer.classList.remove('hidden');
@@ -710,7 +732,7 @@
       }
 
       try {
-        const response = await fetch(`http://127.0.0.1:5000/download-certificate?hash=${encodeURIComponent(hash)}`);
+        const response = await fetch(`/download-certificate?hash=${encodeURIComponent(hash)}`);
         
         if (response.ok) {
           // Get filename from Content-Disposition header

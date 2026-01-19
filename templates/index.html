@@ -14,6 +14,17 @@
 </head>
 <body class="min-h-screen flex items-center justify-center text-gray-200 font-sans p-4">
 
+  <!-- Notification System -->
+  <div id="notification" class="fixed top-4 right-4 max-w-sm p-4 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300" style="z-index: 10000; transform: translateZ(0);">
+    <div id="notificationContent" class="flex items-start gap-3">
+      <span id="notificationIcon" class="text-2xl"></span>
+      <div>
+        <p id="notificationTitle" class="font-semibold"></p>
+        <p id="notificationMsg" class="text-sm mt-1"></p>
+      </div>
+    </div>
+  </div>
+
   <div class="w-full max-w-lg bg-gray-900/80 backdrop-blur-md border border-indigo-500/30 rounded-2xl shadow-2xl shadow-indigo-500/20 p-8">
     
     <div class="text-center mb-8">
@@ -67,7 +78,7 @@
           class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer bg-gray-800 rounded-lg border border-gray-700" />
       </div>
 
-      <button type="submit"
+      <button id="submitBtn" type="submit"
         class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transform transition hover:scale-[1.02] active:scale-95">
         📜 Mint Certificate on Chain
       </button>
@@ -88,15 +99,80 @@
       </details>
     </div>
 
+    <!-- Status Viewer Section -->
+    <div class="mt-8 bg-gray-900/70 border border-indigo-500/30 rounded-xl p-5">
+      <h3 class="text-lg font-bold text-indigo-300 mb-4">📋 Check Approval Status</h3>
+      
+      <div class="flex items-end gap-3 mb-4">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-gray-400 mb-1">Student Name</label>
+          <input id="statusName" type="text" placeholder="Aditi Rao"
+            class="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-gray-400 mb-1">USN</label>
+          <input id="statusUsn" type="text" placeholder="1RV23CS001"
+            class="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        <button onclick="loadStudentStatus()"
+          class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">🔄 Check Status</button>
+      </div>
+
+      <div class="overflow-x-auto border border-gray-800 rounded-lg bg-gray-950">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-800 text-gray-300">
+            <tr>
+              <th class="px-4 py-3 text-left">ID</th>
+              <th class="px-4 py-3 text-left">Hash</th>
+              <th class="px-4 py-3 text-left">Date</th>
+              <th class="px-4 py-3 text-left">Status</th>
+              <th class="px-4 py-3 text-left">Approved</th>
+              <th class="px-4 py-3 text-left">Blockchain TX</th>
+            </tr>
+          </thead>
+          <tbody id="statusBody" class="divide-y divide-gray-800"></tbody>
+        </table>
+      </div>
+      <p id="statusEmpty" class="hidden text-xs text-gray-400 mt-3 text-center py-4">Enter name and USN, then click "Check Status" to view records.</p>
+    </div>
+
   </div>
 
   <script>
     let connectedAccount = null;
 
+    // Notification System
+    function showNotification(title, message, type = 'info') {
+      const notif = document.getElementById('notification');
+      const icon = document.getElementById('notificationIcon');
+      const titleEl = document.getElementById('notificationTitle');
+      const msgEl = document.getElementById('notificationMsg');
+
+      const iconMap = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const colorMap = {
+        success: 'bg-green-900/80 border-l-4 border-green-500 text-green-100',
+        error: 'bg-red-900/80 border-l-4 border-red-500 text-red-100',
+        warning: 'bg-yellow-900/80 border-l-4 border-yellow-500 text-yellow-100',
+        info: 'bg-blue-900/80 border-l-4 border-blue-500 text-blue-100'
+      };
+
+      icon.textContent = iconMap[type] || iconMap.info;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      notif.className = `fixed top-4 right-4 max-w-sm p-4 rounded-lg shadow-lg transition-opacity duration-300 ${colorMap[type]}`;
+      notif.style.opacity = '1';
+      notif.style.pointerEvents = 'auto';
+
+      setTimeout(() => {
+        notif.style.opacity = '0';
+        notif.style.pointerEvents = 'none';
+      }, 4000);
+    }
+
     // 1. MetaMask Connection Function
     async function connectWallet() {
       if (typeof window.ethereum === 'undefined') {
-        alert('❌ MetaMask is not installed. Please install it first!');
+        showNotification('MetaMask Not Found', 'Install MetaMask from https://metamask.io', 'error');
         return;
       }
 
@@ -116,25 +192,26 @@
         connectBtn.disabled = true;
         connectBtn.style.opacity = '0.5';
         
+        showNotification('Wallet Connected', `Address: ${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`, 'success');
+        
         // Listen for account changes
         window.ethereum.on('accountsChanged', (newAccounts) => {
           if (newAccounts.length > 0) {
             connectedAccount = newAccounts[0];
             walletStatus.innerText = `✅ ${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+            showNotification('Account Changed', `New address: ${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`, 'info');
           }
         });
         
       } catch (error) {
-        alert('❌ Error connecting to MetaMask: ' + error.message);
+        showNotification('Connection Error', error.message, 'error');
       }
     }
 
     // 2. Check if MetaMask is available on load
     window.addEventListener('load', function() {
-      if (typeof window.ethereum !== 'undefined') {
-        document.getElementById('connectWallet').style.display = 'block';
-      } else {
-        alert('⚠️ MetaMask is not installed. Install it from https://metamask.io');
+      if (typeof window.ethereum === 'undefined') {
+        showNotification('MetaMask Required', 'Install MetaMask extension to use wallet features', 'warning');
       }
     });
 
@@ -147,7 +224,7 @@
       
       // Check if wallet is connected
       if (!connectedAccount) {
-        alert('⚠️ Please connect your MetaMask wallet first!');
+        showNotification('Wallet Required', 'Please connect your MetaMask wallet first!', 'warning');
         submitBtn.innerText = "📜 Mint Certificate on Chain";
         return;
       }
@@ -157,7 +234,7 @@
 
       try {
         // Post to Python backend
-        let res = await fetch("http://127.0.0.1:5000/submit", {
+        let res = await fetch("/submit", {
           method: "POST",
           body: formData
         });
@@ -173,11 +250,19 @@
         // Show raw data (optional)
         document.getElementById("response").textContent = JSON.stringify(data, null, 2);
 
+        // Prefill status inputs and refresh status table
+        document.getElementById('statusName').value = form.username.value;
+        document.getElementById('statusUsn').value = form.location.value;
+        
+        showNotification('Certificate Uploaded', 'Your certificate has been submitted for approval!', 'success');
+        
+        setTimeout(() => loadStudentStatus(), 500);
+
         submitBtn.innerText = "🚀 Issue Another Certificate";
         submitBtn.classList.add("bg-green-600");
         
       } catch (err) {
-        alert("Error: " + err);
+        showNotification('Upload Error', err.message, 'error');
         submitBtn.innerText = "❌ Failed";
       }
     });
@@ -186,7 +271,58 @@
     function copyHash() {
       const hashText = document.getElementById("hashOutput").innerText;
       navigator.clipboard.writeText(hashText);
-      alert("Hash copied! Now paste it in the Blockchain Vault.");
+      showNotification('Hash Copied', 'Certificate hash copied to clipboard!', 'success');
+    }
+
+    // 5. Load student status
+    async function loadStudentStatus() {
+      const name = document.getElementById('statusName').value.trim();
+      const usn = document.getElementById('statusUsn').value.trim();
+      const tbody = document.getElementById('statusBody');
+      const emptyMsg = document.getElementById('statusEmpty');
+
+      tbody.innerHTML = '';
+      emptyMsg.classList.add('hidden');
+
+      if (!name || !usn) {
+        emptyMsg.textContent = 'Enter student name and USN to view status.';
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/student/status?username=${encodeURIComponent(name)}&usn=${encodeURIComponent(usn)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data.success || data.records.length === 0) {
+          emptyMsg.textContent = 'No records found for this student.';
+          emptyMsg.classList.remove('hidden');
+          return;
+        }
+
+        data.records.forEach(rec => {
+          const tr = document.createElement('tr');
+          tr.className = 'bg-gray-900/40 hover:bg-gray-900';
+          const statusBadge = rec.status === 'approved' ? 'text-green-400' : (rec.status === 'rejected' ? 'text-red-400' : 'text-yellow-300');
+          const approvalText = rec.approved ? '<span class="text-green-400">✅ Yes</span>' : '<span class="text-yellow-300">⏳ Pending</span>';
+          tr.innerHTML = `
+            <td class="px-4 py-2">${rec.id}</td>
+            <td class="px-4 py-2 font-mono text-xs text-cyan-300">${rec.hash.slice(0, 10)}...</td>
+            <td class="px-4 py-2 text-xs text-gray-400">${rec.date}</td>
+            <td class="px-4 py-2 font-semibold ${statusBadge}">${rec.status}</td>
+            <td class="px-4 py-2">${approvalText}</td>
+            <td class="px-4 py-2 text-xs font-mono text-indigo-200">${rec.blockchain_tx_hash ? rec.blockchain_tx_hash.slice(0, 12) + '...' : '—'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+        
+        showNotification('Status Loaded', `Found ${data.records.length} record(s)`, 'info');
+      } catch (err) {
+        emptyMsg.textContent = 'Error loading status: ' + err.message;
+        emptyMsg.classList.remove('hidden');
+        showNotification('Error', 'Failed to load status: ' + err.message, 'error');
+      }
     }
   </script>
 </body>
